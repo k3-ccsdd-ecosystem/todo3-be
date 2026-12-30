@@ -31,3 +31,54 @@ describe("GET /todos", () => {
     expect(await res.json()).toEqual([]);
   });
 });
+
+describe("POST /todos", () => {
+  it("201 と、生成した id・未完了（done=false）の作成したタスクを返し、行を保存する", async () => {
+    const db = openDatabase(":memory:");
+    const app = createApp({ db, corsOrigins: [] });
+    const res = await app.request("/todos", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ todoTitle: "牛乳を買う" }),
+    });
+    expect(res.status).toBe(201);
+    const todo = (await res.json()) as { id: string; todoTitle: string; done: boolean };
+    expect(todo.todoTitle).toBe("牛乳を買う");
+    expect(todo.done).toBe(false);
+    expect(typeof todo.id).toBe("string");
+    expect(todo.id.length).toBeGreaterThan(0);
+    const rows = db.prepare("SELECT id, todoTitle, done FROM todos").all();
+    expect(rows).toEqual([{ id: todo.id, todoTitle: "牛乳を買う", done: 0 }]);
+  });
+
+  it("todoTitle が空なら 400 とエラー規約の形の本文を返し、行を保存しない", async () => {
+    const db = openDatabase(":memory:");
+    const app = createApp({ db, corsOrigins: [] });
+    const res = await app.request("/todos", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ todoTitle: "" }),
+    });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({
+      code: "validation_error",
+      message: "タスク名を入力してください",
+    });
+    expect(db.prepare("SELECT COUNT(*) AS count FROM todos").get()).toEqual({ count: 0 });
+  });
+
+  it("todoTitle が無ければ 400 を返す", async () => {
+    const db = openDatabase(":memory:");
+    const app = createApp({ db, corsOrigins: [] });
+    const res = await app.request("/todos", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({}),
+    });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({
+      code: "validation_error",
+      message: "タスク名を入力してください",
+    });
+  });
+});
