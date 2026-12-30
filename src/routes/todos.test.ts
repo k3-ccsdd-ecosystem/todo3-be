@@ -140,3 +140,30 @@ describe("PATCH /todos/:id", () => {
     expect(row).toEqual({ done: 0 });
   });
 });
+
+describe("DELETE /todos/:id", () => {
+  it("204 と本文なしを返し、行を削除する", async () => {
+    const db = openDatabase(":memory:");
+    db.prepare("INSERT INTO todos (id, todoTitle, done) VALUES (?, ?, ?)").run(
+      "1",
+      "牛乳を買う",
+      0,
+    );
+    const app = createApp({ db, corsOrigins: [] });
+    const res = await app.request("/todos/1", { method: "DELETE" });
+    expect(res.status).toBe(204);
+    expect(await res.text()).toBe("");
+    expect(db.prepare("SELECT COUNT(*) AS count FROM todos").get()).toEqual({ count: 0 });
+  });
+
+  it("対象が無ければ 404 とエラー規約の形の本文を返す", async () => {
+    const db = openDatabase(":memory:");
+    const app = createApp({ db, corsOrigins: [] });
+    const res = await app.request("/todos/missing", { method: "DELETE" });
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({
+      code: "not_found",
+      message: "タスクが見つかりません",
+    });
+  });
+});
