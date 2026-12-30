@@ -12,11 +12,11 @@ SQLite（`node:sqlite` の `DatabaseSync`）。保存先は設定値 `DATABASE_P
 
 ## スキーマ
 
-| エンティティ | 保存先 | 項目 | 型 | 制約 |
-|---|---|---|---|---|
-| ENT-1 タスク | `todos` テーブル | id | TEXT | 主キー、必須 |
-| ENT-1 タスク | `todos` テーブル | todoTitle | TEXT | 必須 |
-| ENT-1 タスク | `todos` テーブル | done | INTEGER（0 / 1） | 必須 |
+| エンティティ | 保存先 | 項目 | 型 | 制約 | 説明 |
+|---|---|---|---|---|---|
+| ENT-1 タスク | `todos` テーブル | id | TEXT | 主キー、必須 | サーバが、タスクの作成の時に、UUID（バージョン 4）の文字列を振る |
+| ENT-1 タスク | `todos` テーブル | todoTitle | TEXT | 必須 | — |
+| ENT-1 タスク | `todos` テーブル | done | INTEGER（0 / 1） | 必須 | — |
 
 ## マイグレーションの方針
 
