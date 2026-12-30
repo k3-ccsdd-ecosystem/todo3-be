@@ -8,10 +8,11 @@ import newrelic from "newrelic";
  *
  * - 名前は「<メソッド> <ルートのパターン>」（例: `GET /todos`、`PATCH /todos/:id`）。
  *   要求に当たったルートのパターンを使い、実際のパス（ID などの値）を名前に含めない。
+ * - 一致したルートのパターンが無い（未定義の経路）ときは、メソッドだけを名前にする。
  * - ログに業務データ（ToDo の本文など）を出さない（この関数は何も出力しない）。
  */
 export const transactionName: MiddlewareHandler = async (c, next) => {
   await next();
   const pattern = routePath(c, -1);
-  newrelic.setTransactionName(`${c.req.method} ${pattern}`);
+  newrelic.setTransactionName(pattern ? `${c.req.method} ${pattern}` : c.req.method);
 };

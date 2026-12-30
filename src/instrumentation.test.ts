@@ -42,4 +42,13 @@ describe("トランザクション名のミドルウェア", () => {
       expect(name).not.toContain("abc123");
     }
   });
+
+  it("未定義の経路では、末尾に空白を付けず意味のある名前にする", async () => {
+    const app = createApp({ db: openDatabase(":memory:"), corsOrigins: [] });
+    await app.request("/undefined-path");
+    expect(setTransactionName).toHaveBeenCalledTimes(1);
+    const [name] = setTransactionName.mock.calls[0] ?? [];
+    expect(name).toBeDefined();
+    expect(name).not.toMatch(/\s$/);
+  });
 });
