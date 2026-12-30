@@ -8,6 +8,7 @@ servers:
 security: []
 paths:
   /todos:
+    # 人の指示（#17）
     get:
       operationId: listTodos
       x-ccsdd-id: "API-1"
@@ -15,7 +16,7 @@ paths:
       summary: タスクの一覧の取得
       responses:
         "200":
-          description: タスクの一覧
+          description: タスクの一覧。タスクを作成した順（古いものが先、新しいものが末尾）で並ぶ
           content:
             application/json:
               schema:
