@@ -73,6 +73,7 @@ paths:
         description: タスクの識別子
         schema:
           type: string
+    # 人の指示（#10）
     patch:
       operationId: updateTodo
       x-ccsdd-id: "API-3"
@@ -101,6 +102,17 @@ paths:
                     id: "1"
                     todoTitle: 牛乳を買う
                     done: true
+        "400":
+          description: 入力検証の違反
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                入力検証の違反:
+                  value:
+                    code: validation_error
+                    message: 完了状態を指定してください
         "404":
           $ref: "#/components/responses/NotFound"
         "500":
