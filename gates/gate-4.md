@@ -4,15 +4,15 @@
 
 | 成果物 | パス | コミット |
 |---|---|---|
-| 入力記録 | `docs/04-api/inputs.md` | c92f079b5b5ab191f00c4e5ad8ecb16763c2ff35 |
-| データモデル概形 | `docs/04-api/data-model.md` | c92f079b5b5ab191f00c4e5ad8ecb16763c2ff35 |
-| 認証方式・エラー規約 | `docs/04-api/auth-errors.md` | c92f079b5b5ab191f00c4e5ad8ecb16763c2ff35 |
-| openapi.yaml | `docs/04-api/openapi.yaml` | c92f079b5b5ab191f00c4e5ad8ecb16763c2ff35 |
-| 検証結果 | `docs/04-api/contract-check.md` | c92f079b5b5ab191f00c4e5ad8ecb16763c2ff35 |
+| 入力記録 | `docs/04-api/inputs.md` | fd1117a9b6c3474e97e69e0757e71226346c3958 |
+| データモデル概形 | `docs/04-api/data-model.md` | fd1117a9b6c3474e97e69e0757e71226346c3958 |
+| 認証方式・エラー規約 | `docs/04-api/auth-errors.md` | fd1117a9b6c3474e97e69e0757e71226346c3958 |
+| openapi.yaml | `docs/04-api/openapi.yaml` | fd1117a9b6c3474e97e69e0757e71226346c3958 |
+| 検証結果 | `docs/04-api/contract-check.md` | fd1117a9b6c3474e97e69e0757e71226346c3958 |
 
 ## 機械チェック結果
 
-- 実行日時: 2026-12-30T04:35:35.409Z
+- 実行日時: 2026-12-30T06:38:35.792Z
 - ツール: gate-checker 0.1.0
 - 結果: 合格
 - 生データ: `gates/gate-4.result.json`
@@ -36,13 +36,13 @@
 ### AI レビューの所見
 
 - 重大度: 中
-  - 場所: `docs/04-api/openapi.yaml:76`（`/todos/{id}` の `parameters` の直後・`patch` の直前の `# 人の指示（#10）` のコメント）
-  - 反する規則か入力か次の段階への影響: 段階 4 の書く範囲（stage-04.md の 4-5）と、契約の変更の依頼（#10）を取り込んだ出所の注記の付け方。注記が指す対象が行の位置から一意に読めない
-  - 場所で確かめた事実: コメントは `parameters` ブロック（69〜75 行）の後、`patch`（API-3 `updateTodo`）の直前にある。Issue #10 の決定（API-3 に入力検証の `400` 応答を足す）を取り込んだ注記で、`patch` の `responses` に `400`（`#/components/schemas/Error` を参照、`message: 完了状態を指定してください`。105〜115 行）がある。コメントが `patch` 操作を指すのか `parameters` を指すのか、位置からは判別しにくい
+  - 場所: `docs/04-api/openapi.yaml:11`（`/todos` の `get`（API-1 `listTodos`）の直前の `# 人の指示（#17）`）、`docs/04-api/openapi.yaml:77`（`/todos/{id}` の `patch`（API-3 `updateTodo`）の直前の `# 人の指示（#10）`）
+  - 反する規則か入力か次の段階への影響: `.claude/rules/documents.md` の「書く範囲」（入力に無い事項を足さない）と、openapi.yaml のテンプレート冒頭の「書くこと・書かないこと」。取り出した段階 4 の入力（画面仕様・データ要求一覧・制約一覧）には #17・#10 という人の指示の根拠が無い
+  - 場所で確かめた事実: 11 行の `# 人の指示（#17）` は、`get`（API-1）の 200 応答の説明（19 行「タスクを作成した順（古いものが先、新しいものが末尾）で並ぶ」）を足した出所の注記。77 行の `# 人の指示（#10）` は、`patch`（API-3）の 400 応答（106〜116 行、`#/components/schemas/Error` を参照、`message: 完了状態を指定してください`）を足した出所の注記。いずれも契約の変更を依頼する Issue（#17、#10）の決定を 4-5 で取り込んだ箇所に残す注記で、`.ccsdd/docs/reference/process/stages/stage-04.md` の「2. 小項目ごとの決まり」の「足したか直した箇所の出所に『人の指示（#<依頼の Issue 番号>）』を残し」に沿う。これらの依頼の Issue は reviewer に渡した入力の範囲外
 - 重大度: 低
-  - 場所: `docs/04-api/contract-check.md:15`（lint の警告の行）
-  - 反する規則か入力か次の段階への影響: なし（stage-04.md の 4-6 と、テンプレートの lint の警告の要約の形式に沿うことの確認）
-  - 場所で確かめた事実: 警告の行は `info-license 1 件（#/info）`、`no-server-example.com 1 件（#/servers/0/url）`、`operation-4xx-response 1 件（#/paths/~1todos/get/responses）` を規則名・場所・件数の形で要約している。`operation-4xx-response` は `GET /todos` に 4xx 応答が無いことを指すが、GET は取得のみで入力検証・対象の特定が無く、openapi.yaml の `GET /todos` の応答は 200 と 500 だけ（16〜35 行）で整合する。記載はテンプレートの形式に沿う
+  - 場所: `docs/04-api/inputs.md:7`（「参照する ID」の 3-3 画面仕様の行）
+  - 反する規則か入力か次の段階への影響: `.claude/rules/ids.md` の「使う ID は入力記録の『参照する ID』に書く」
+  - 場所で確かめた事実: 3-3 画面仕様の行の「参照する ID」は `SCR-1` を載せるが、`docs/04-api/auth-errors.md` のエラー規約の出所が `US-2-AC3`、`US-2-AC4` を、404 の出所が `DRQ-3`、`DRQ-4` を用いており、画面仕様由来の受け入れ条件 ID（`US-n-ACm`）が成果物で参照されている。`DRQ` は 3-9 の行に記録済みだが、受け入れ条件 ID は入力記録に列挙されていない
 
 ## 人の判定
 
@@ -50,7 +50,7 @@
 - 判定者: kokko333
 - 日付: 2026-12-30
 - 条件: なし
-- 理由: 機械チェックは合格。AI レビューの所見（重大度: 中）の注記の置き場は、4-5 の決まりどおり（足した操作のメソッドのキーの前の行）で、直す点としない。依頼の Issue #10 の決定（API-3 の 400 応答）が契約に入っている。判定者 kokko333 が 2026-12-30 に事前に承認した範囲の判定を、Claude のセッションが判定者に代わって渡した
+- 理由: 機械チェックは合格。AI レビューの所見は、どちらも直す点としない。重大度: 中の所見の注記は、依頼の Issue の決定を入れた箇所に残すと決めている出所の印で、重大度: 低の所見の入力記録の 3-3 画面仕様の行は、参照する ID を「なし」と書く決まりのとおり。判定者 kokko333 が 2026-12-30 に事前に承認した範囲の判定を、Claude のセッションが判定者に代わって渡した
 
 ## 引き渡し物
 
