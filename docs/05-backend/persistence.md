@@ -17,6 +17,7 @@ SQLite（`node:sqlite` の `DatabaseSync`）。保存先は設定値 `DATABASE_P
 | ENT-1 タスク | `todos` テーブル | id | TEXT | 主キー、必須 | サーバが、タスクの作成の時に、UUID（バージョン 4）の文字列を振る |
 | ENT-1 タスク | `todos` テーブル | todoTitle | TEXT | 必須 | — |
 | ENT-1 タスク | `todos` テーブル | done | INTEGER（0 / 1） | 必須 | — |
+| ENT-1 タスク | `todos` テーブル | createdAt | TEXT（ISO 8601） | 必須 | サーバが、タスクの作成の時に設定する作成日時。API-1 の一覧を、タスクを作成した順（古いものが先、新しいものが末尾）に読み出すための並べ替えのキー |
 
 ## マイグレーションの方針
 
