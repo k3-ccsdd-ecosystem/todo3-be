@@ -13,10 +13,13 @@ export function listTodos(db: DatabaseSync): Todo[] {
   return listTodosFromRepository(db);
 }
 
-/** タスクを作成する（API-2 / SEQ-2）。id を生成し、done は未完了（false）で作る */
+/**
+ * タスクを作成する（API-2 / SEQ-2）。id を生成し、done は未完了（false）で作る。
+ * createdAt（作成日時。ISO 8601）を設定して保存する（応答の本文には含めない）
+ */
 export function createTodo(db: DatabaseSync, todoTitle: string): Todo {
   const todo: Todo = { id: randomUUID(), todoTitle, done: false };
-  return createTodoInRepository(db, todo);
+  return createTodoInRepository(db, todo, new Date().toISOString());
 }
 
 /** タスクの完了状態を更新する（API-3 / SEQ-3）。対象が無ければ null を返す */
