@@ -1,0 +1,193 @@
+openapi: 3.1.0
+info:
+  title: "個人用 ToDo アプリ API"
+  version: "1.0.0"
+servers:
+  - url: http://localhost
+    description: ローカル
+security: []
+paths:
+  /todos:
+    get:
+      operationId: listTodos
+      x-ccsdd-id: "API-1"
+      x-ccsdd-refs: ["DRQ-1"]
+      summary: タスクの一覧の取得
+      responses:
+        "200":
+          description: タスクの一覧
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Todo"
+              examples:
+                タスクが2件:
+                  value:
+                    - id: "1"
+                      todoTitle: 牛乳を買う
+                      done: false
+                    - id: "2"
+                      todoTitle: 部屋を掃除する
+                      done: true
+        "500":
+          $ref: "#/components/responses/UnexpectedError"
+    post:
+      operationId: createTodo
+      x-ccsdd-id: "API-2"
+      x-ccsdd-refs: ["DRQ-2"]
+      summary: タスクの作成
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTodoRequest"
+            examples:
+              タスクを追加:
+                value:
+                  todoTitle: 牛乳を買う
+      responses:
+        "201":
+          description: 作成したタスク
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Todo"
+              examples:
+                作成したタスク:
+                  value:
+                    id: "1"
+                    todoTitle: 牛乳を買う
+                    done: false
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/UnexpectedError"
+  /todos/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: タスクの識別子
+        schema:
+          type: string
+    patch:
+      operationId: updateTodo
+      x-ccsdd-id: "API-3"
+      x-ccsdd-refs: ["DRQ-3"]
+      summary: タスクの完了状態の更新
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTodoRequest"
+            examples:
+              完了にする:
+                value:
+                  done: true
+      responses:
+        "200":
+          description: 更新したタスク
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Todo"
+              examples:
+                更新したタスク:
+                  value:
+                    id: "1"
+                    todoTitle: 牛乳を買う
+                    done: true
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/UnexpectedError"
+    delete:
+      operationId: deleteTodo
+      x-ccsdd-id: "API-4"
+      x-ccsdd-refs: ["DRQ-4"]
+      summary: タスクの削除
+      responses:
+        "204":
+          description: 削除の完了
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/UnexpectedError"
+components:
+  schemas:
+    Todo:
+      type: object
+      required: ["id", "todoTitle", "done"]
+      properties:
+        id:
+          type: string
+          description: タスクの識別子
+        todoTitle:
+          type: string
+          description: タスクの名前
+        done:
+          type: boolean
+          description: タスクが完了かどうか
+    CreateTodoRequest:
+      type: object
+      required: ["todoTitle"]
+      properties:
+        todoTitle:
+          type: string
+          minLength: 1
+          description: タスクの名前
+    UpdateTodoRequest:
+      type: object
+      required: ["done"]
+      properties:
+        done:
+          type: boolean
+          description: タスクが完了かどうか
+    Error:
+      type: object
+      required: ["code", "message"]
+      properties:
+        code:
+          type: string
+          description: エラーの種別の識別子
+        message:
+          type: string
+          description: 人が読む説明
+  responses:
+    ValidationError:
+      description: 入力検証の違反
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          examples:
+            入力検証の違反:
+              value:
+                code: validation_error
+                message: タスク名を入力してください
+    NotFound:
+      description: 対象が無い
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          examples:
+            対象が無い:
+              value:
+                code: not_found
+                message: タスクが見つかりません
+    UnexpectedError:
+      description: 想定外のエラー
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          examples:
+            想定外のエラー:
+              value:
+                code: internal_error
+                message: 想定外のエラーが発生しました
