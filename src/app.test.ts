@@ -18,7 +18,7 @@ describe("未定義の経路", () => {
       const res = await app.request(path, { method });
       expect(res.status, `${method} ${path}`).toBe(404);
       expect(await res.json()).toEqual({
-        code: "NOT_FOUND",
+        code: "not_found",
         message: "指定された経路はありません",
       });
     }
@@ -34,7 +34,7 @@ describe("想定外のエラー", () => {
     const res = await app.request("/health");
     expect(res.status).toBe(500);
     expect(await res.json()).toEqual({
-      code: "INTERNAL_ERROR",
+      code: "internal_error",
       message: "想定外のエラーが起きました",
     });
   });
