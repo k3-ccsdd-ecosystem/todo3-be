@@ -18,6 +18,7 @@ SQLite（`node:sqlite` の `DatabaseSync`）。保存先は設定値 `DATABASE_P
 | ENT-1 | `todos` テーブル | todoTitle | TEXT | 必須 |
 | ENT-1 | `todos` テーブル | done | INTEGER | 必須 |
 
+- `id` は、サーバが、タスクの作成の時に、UUID（バージョン 4）の文字列を振る。
 - `done` は真偽値のため INTEGER（0 / 1）で保存する。
 
 ## マイグレーションの方針
