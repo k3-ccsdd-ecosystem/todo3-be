@@ -4,6 +4,7 @@ import {
   createTodo as createTodoInRepository,
   listTodos as listTodosFromRepository,
   type Todo,
+  updateTodo as updateTodoInRepository,
 } from "../repositories/todo.ts";
 
 /** タスクの一覧を取得する（API-1 / SEQ-1） */
@@ -15,4 +16,9 @@ export function listTodos(db: DatabaseSync): Todo[] {
 export function createTodo(db: DatabaseSync, todoTitle: string): Todo {
   const todo: Todo = { id: randomUUID(), todoTitle, done: false };
   return createTodoInRepository(db, todo);
+}
+
+/** タスクの完了状態を更新する（API-3 / SEQ-3）。対象が無ければ null を返す */
+export function updateTodo(db: DatabaseSync, id: string, done: boolean): Todo | null {
+  return updateTodoInRepository(db, id, done);
 }

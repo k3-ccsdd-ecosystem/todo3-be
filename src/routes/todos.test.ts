@@ -82,3 +82,61 @@ describe("POST /todos", () => {
     });
   });
 });
+
+describe("PATCH /todos/:id", () => {
+  it("200 と、done を更新したタスクを返し、行を更新する", async () => {
+    const db = openDatabase(":memory:");
+    db.prepare("INSERT INTO todos (id, todoTitle, done) VALUES (?, ?, ?)").run(
+      "1",
+      "牛乳を買う",
+      0,
+    );
+    const app = createApp({ db, corsOrigins: [] });
+    const res = await app.request("/todos/1", {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ done: true }),
+    });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ id: "1", todoTitle: "牛乳を買う", done: true });
+    const row = db.prepare("SELECT done FROM todos WHERE id = ?").get("1");
+    expect(row).toEqual({ done: 1 });
+  });
+
+  it("対象が無ければ 404 とエラー規約の形の本文を返す", async () => {
+    const db = openDatabase(":memory:");
+    const app = createApp({ db, corsOrigins: [] });
+    const res = await app.request("/todos/missing", {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ done: true }),
+    });
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({
+      code: "not_found",
+      message: "タスクが見つかりません",
+    });
+  });
+
+  it("done が真偽値でなければ 400 とエラー規約の形の本文を返し、行を更新しない", async () => {
+    const db = openDatabase(":memory:");
+    db.prepare("INSERT INTO todos (id, todoTitle, done) VALUES (?, ?, ?)").run(
+      "1",
+      "牛乳を買う",
+      0,
+    );
+    const app = createApp({ db, corsOrigins: [] });
+    const res = await app.request("/todos/1", {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({}),
+    });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({
+      code: "validation_error",
+      message: "完了状態を指定してください",
+    });
+    const row = db.prepare("SELECT done FROM todos WHERE id = ?").get("1");
+    expect(row).toEqual({ done: 0 });
+  });
+});

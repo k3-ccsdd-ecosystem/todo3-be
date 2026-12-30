@@ -1,7 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import { Hono } from "hono";
 import { errorBody } from "../errors.ts";
-import { createTodo, listTodos } from "../services/todo.ts";
+import { createTodo, listTodos, updateTodo } from "../services/todo.ts";
 
 /** /todos のルート */
 export function createTodosRoutes(db: DatabaseSync) {
@@ -18,5 +18,18 @@ export function createTodosRoutes(db: DatabaseSync) {
       }
       const todo = createTodo(db, todoTitle);
       return c.json(todo, 201);
+    })
+    .patch("/:id", async (c) => {
+      const id = c.req.param("id");
+      const body = await c.req.json().catch(() => undefined);
+      const done = (body as { done?: unknown } | undefined)?.done;
+      if (typeof done !== "boolean") {
+        return c.json(errorBody("validation_error", "完了状態を指定してください"), 400);
+      }
+      const todo = updateTodo(db, id, done);
+      if (todo === null) {
+        return c.json(errorBody("not_found", "タスクが見つかりません"), 404);
+      }
+      return c.json(todo, 200);
     });
 }
