@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import {
   createTodo as createTodoInRepository,
+  deleteTodo as deleteTodoInRepository,
   listTodos as listTodosFromRepository,
   type Todo,
   updateTodo as updateTodoInRepository,
@@ -21,4 +22,9 @@ export function createTodo(db: DatabaseSync, todoTitle: string): Todo {
 /** タスクの完了状態を更新する（API-3 / SEQ-3）。対象が無ければ null を返す */
 export function updateTodo(db: DatabaseSync, id: string, done: boolean): Todo | null {
   return updateTodoInRepository(db, id, done);
+}
+
+/** タスクを削除する（API-4 / SEQ-4）。対象が無ければ false を、削除できたら true を返す */
+export function deleteTodo(db: DatabaseSync, id: string): boolean {
+  return deleteTodoInRepository(db, id);
 }

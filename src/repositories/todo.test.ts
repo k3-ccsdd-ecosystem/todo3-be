@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { openDatabase } from "../db.ts";
-import { createTodo, listTodos, updateTodo } from "./todo.ts";
+import { createTodo, deleteTodo, listTodos, updateTodo } from "./todo.ts";
 
 describe("listTodos（リポジトリ）", () => {
   it("todos テーブルが空なら空の配列を返す", () => {
@@ -74,5 +74,39 @@ describe("updateTodo（リポジトリ）", () => {
     const db = openDatabase(":memory:");
     expect(updateTodo(db, "missing", true)).toBeNull();
     expect(db.prepare("SELECT COUNT(*) AS count FROM todos").get()).toEqual({ count: 0 });
+  });
+});
+
+describe("deleteTodo（リポジトリ）", () => {
+  it("対象の行を削除し、true を返す", () => {
+    const db = openDatabase(":memory:");
+    db.prepare("INSERT INTO todos (id, todoTitle, done) VALUES (?, ?, ?)").run(
+      "1",
+      "牛乳を買う",
+      0,
+    );
+    expect(deleteTodo(db, "1")).toBe(true);
+    expect(db.prepare("SELECT COUNT(*) AS count FROM todos").get()).toEqual({ count: 0 });
+  });
+
+  it("対象の行が無ければ false を返す", () => {
+    const db = openDatabase(":memory:");
+    expect(deleteTodo(db, "missing")).toBe(false);
+  });
+
+  it("対象以外の行は残す", () => {
+    const db = openDatabase(":memory:");
+    db.prepare("INSERT INTO todos (id, todoTitle, done) VALUES (?, ?, ?)").run(
+      "1",
+      "牛乳を買う",
+      0,
+    );
+    db.prepare("INSERT INTO todos (id, todoTitle, done) VALUES (?, ?, ?)").run(
+      "2",
+      "部屋を掃除する",
+      1,
+    );
+    expect(deleteTodo(db, "1")).toBe(true);
+    expect(db.prepare("SELECT id FROM todos").all()).toEqual([{ id: "2" }]);
   });
 });

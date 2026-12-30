@@ -46,3 +46,9 @@ export function updateTodo(db: DatabaseSync, id: string, done: boolean): Todo | 
     done: row.done === 1,
   };
 }
+
+/** todos テーブルの対象の行を削除する。対象の行が無ければ false を、削除できたら true を返す */
+export function deleteTodo(db: DatabaseSync, id: string): boolean {
+  const result = db.prepare("DELETE FROM todos WHERE id = ?").run(id);
+  return result.changes !== 0;
+}
