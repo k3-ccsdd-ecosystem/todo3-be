@@ -26,3 +26,23 @@ export function createTodo(db: DatabaseSync, todo: Todo): Todo {
   );
   return todo;
 }
+
+/**
+ * todos テーブルの対象の行の done を更新する。done は真偽値を 0 / 1 にして保存する。
+ * 対象の行が無ければ null を、あれば更新後のタスク（done は真偽値）を返す
+ */
+export function updateTodo(db: DatabaseSync, id: string, done: boolean): Todo | null {
+  const result = db.prepare("UPDATE todos SET done = ? WHERE id = ?").run(done ? 1 : 0, id);
+  if (result.changes === 0) {
+    return null;
+  }
+  const row = db.prepare("SELECT id, todoTitle, done FROM todos WHERE id = ?").get(id);
+  if (row === undefined) {
+    return null;
+  }
+  return {
+    id: String(row.id),
+    todoTitle: String(row.todoTitle),
+    done: row.done === 1,
+  };
+}

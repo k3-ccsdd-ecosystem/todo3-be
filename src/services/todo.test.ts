@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { openDatabase } from "../db.ts";
-import { createTodo, listTodos } from "./todo.ts";
+import { createTodo, listTodos, updateTodo } from "./todo.ts";
 
 describe("listTodos（サービス）", () => {
   it("保存したタスクの一覧を done を真偽値にそろえて返す", () => {
@@ -30,5 +30,20 @@ describe("createTodo（サービス）", () => {
     const first = createTodo(db, "牛乳を買う");
     const second = createTodo(db, "部屋を掃除する");
     expect(first.id).not.toBe(second.id);
+  });
+});
+
+describe("updateTodo（サービス）", () => {
+  it("対象のタスクの done を更新し、更新後のタスクを返す", () => {
+    const db = openDatabase(":memory:");
+    const created = createTodo(db, "牛乳を買う");
+    const updated = updateTodo(db, created.id, true);
+    expect(updated).toEqual({ id: created.id, todoTitle: "牛乳を買う", done: true });
+    expect(listTodos(db)).toEqual([{ id: created.id, todoTitle: "牛乳を買う", done: true }]);
+  });
+
+  it("対象が無ければ null を返す", () => {
+    const db = openDatabase(":memory:");
+    expect(updateTodo(db, "missing", true)).toBeNull();
   });
 });
