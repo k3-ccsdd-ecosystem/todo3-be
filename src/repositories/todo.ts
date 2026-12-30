@@ -16,3 +16,13 @@ export function listTodos(db: DatabaseSync): Todo[] {
     done: row.done === 1,
   }));
 }
+
+/** todos テーブルに 1 行を作成する。done は真偽値を 0 / 1 にして保存し、作成したタスクを返す */
+export function createTodo(db: DatabaseSync, todo: Todo): Todo {
+  db.prepare("INSERT INTO todos (id, todoTitle, done) VALUES (?, ?, ?)").run(
+    todo.id,
+    todo.todoTitle,
+    todo.done ? 1 : 0,
+  );
+  return todo;
+}

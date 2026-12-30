@@ -1,7 +1,18 @@
+import { randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
-import { listTodos as listTodosFromRepository, type Todo } from "../repositories/todo.ts";
+import {
+  createTodo as createTodoInRepository,
+  listTodos as listTodosFromRepository,
+  type Todo,
+} from "../repositories/todo.ts";
 
 /** タスクの一覧を取得する（API-1 / SEQ-1） */
 export function listTodos(db: DatabaseSync): Todo[] {
   return listTodosFromRepository(db);
+}
+
+/** タスクを作成する（API-2 / SEQ-2）。id を生成し、done は未完了（false）で作る */
+export function createTodo(db: DatabaseSync, todoTitle: string): Todo {
+  const todo: Todo = { id: randomUUID(), todoTitle, done: false };
+  return createTodoInRepository(db, todo);
 }
