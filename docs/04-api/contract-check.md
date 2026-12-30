@@ -10,7 +10,7 @@
 
 - lint のコマンド: redocly lint --format=json docs/04-api/openapi.yaml
 - lint の結果: 合格
-- 対象コミット: 949fd9a27ab8f1c4ec67c4c3739be5229b99d014
+- 対象コミット: 8930965209131449fad40205c05f2437e61554ed
 - lint の指摘: なし
 - lint の警告: info-license 1 件（#/info）、no-server-example.com 1 件（#/servers/0/url）、operation-4xx-response 1 件（#/paths/~1todos/get/responses）
 
