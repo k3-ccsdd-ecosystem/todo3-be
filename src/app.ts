@@ -16,10 +16,10 @@ export function createApp({ db, corsOrigins }: AppOptions) {
   app.use("*", cors({ origin: corsOrigins }));
   app.route("/health", createHealthRoutes(db));
   app.route("/todos", createTodosRoutes(db));
-  app.notFound((c) => c.json(errorBody("NOT_FOUND", "指定された経路はありません"), 404));
+  app.notFound((c) => c.json(errorBody("not_found", "指定された経路はありません"), 404));
   app.onError((error, c) => {
     console.error(error);
-    return c.json(errorBody("INTERNAL_ERROR", "想定外のエラーが起きました"), 500);
+    return c.json(errorBody("internal_error", "想定外のエラーが起きました"), 500);
   });
   return app;
 }
