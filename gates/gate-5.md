@@ -4,15 +4,15 @@
 
 | 成果物 | パス | コミット |
 |---|---|---|
-| シーケンス図・データフロー | `docs/05-backend/sequences.md` | 4d375002d89ff1731064154a50d728c701292a13 |
-| 永続化設計 | `docs/05-backend/persistence.md` | 4d375002d89ff1731064154a50d728c701292a13 |
-| API テスト結果 | `docs/05-backend/api-test-results.md` | 4d375002d89ff1731064154a50d728c701292a13 |
-| ローカル実行手順 | `docs/05-backend/local-run.md` | 4d375002d89ff1731064154a50d728c701292a13 |
-| 実行環境要件 | `docs/05-backend/runtime-requirements.md` | 4d375002d89ff1731064154a50d728c701292a13 |
+| シーケンス図・データフロー | `docs/05-backend/sequences.md` | 932ace7420c77475ee9c8f9b833e1f62b18875bf |
+| 永続化設計 | `docs/05-backend/persistence.md` | 932ace7420c77475ee9c8f9b833e1f62b18875bf |
+| API テスト結果 | `docs/05-backend/api-test-results.md` | 932ace7420c77475ee9c8f9b833e1f62b18875bf |
+| ローカル実行手順 | `docs/05-backend/local-run.md` | 932ace7420c77475ee9c8f9b833e1f62b18875bf |
+| 実行環境要件 | `docs/05-backend/runtime-requirements.md` | 932ace7420c77475ee9c8f9b833e1f62b18875bf |
 
 ## 機械チェック結果
 
-- 実行日時: 2026-12-30T05:03:46.009Z
+- 実行日時: 2026-12-30T07:15:55.689Z
 - ツール: gate-checker 0.1.0
 - 結果: 合格
 - 生データ: `gates/gate-5.result.json`
@@ -37,22 +37,22 @@
 
 ### AI レビューの所見
 
-- 重大度: 中
-  - 場所: `src/app.ts`:19, 23（`app.notFound` と `app.onError`）と `docs/04-api/openapi.yaml`:193, 204（`NotFound`・`UnexpectedError` の例の `code`）
-  - 反する規則か入力か次の段階への影響: 構成規約 3（「応答のステータスとスキーマは openapi.yaml に合わせる」）と、操作をまたぐ処理のエラー応答の `code` の値。製品が返す `code` が openapi.yaml の例と食い違い、同じ 404 でも値が割れる
-  - 場所で確かめた事実: `app.ts`:19 の `app.notFound` は `errorBody("NOT_FOUND", …)`、:23 の `app.onError` は `errorBody("INTERNAL_ERROR", …)` と大文字の `code` を返す。一方 openapi.yaml の `NotFound` の例（:193）は `code: not_found`、`UnexpectedError` の例（:204）は `code: internal_error` と小文字。さらに同じ 404 でも `routes/todos.ts`:31, 39 の「対象が無い」は `errorBody("not_found", …)`（小文字）で、`app.notFound`（未定義経路）とで 404 の `code` が `not_found` と `NOT_FOUND` に割れている。エラー規約（`docs/04-api/auth-errors.md`:18）の「形式」は `code`（文字列）・`message`（文字列）で、大文字小文字は決めていない。openapi.yaml の例に `enum` 制約が無く `test/contract.ts` はスキーマ（`code: string`）だけ照合するため、現状でも `npm test` と `npm run contract` は合格する
 - 重大度: 低
-  - 場所: `docs/05-backend/persistence.md`:17（スキーマ表の `id` の説明）
-  - 反する規則か入力か次の段階への影響: 書く範囲（`documents.md` の「入力に無い事項を足さない」）。`id` の採番方式の断定は入力に根拠が無い
-  - 場所で確かめた事実: スキーマ表の `id` の説明に「サーバが、タスクの作成の時に、UUID（バージョン 4）の文字列を振る」とある。openapi.yaml の `Todo` の `id` は `type: string` で形式の指定が無く、データモデル概形（`docs/04-api/data-model.md`）も識別子・必須のみで UUID の指定は無い。UUID v4 はこの段階のコード（`src/services/todo.ts` の `randomUUID`）で決めた実装詳細で、製品の振る舞いには影響しない
+  - 場所: `docs/05-backend/persistence.md`:15-20（スキーマの表）
+  - 反する規則か入力か次の段階への影響: テンプレート（`.ccsdd/templates/be/05-backend/persistence.md`）のスキーマの表の列構成。テンプレートに無い列を足し、制約欄の語がテンプレートの語と違う
+  - 場所で確かめた事実: 成果物のスキーマの表は `| エンティティ | 保存先 | 項目 | 型 | 制約 | 説明 |` の 6 列で、テンプレートの 5 列（`エンティティ / 保存先 / 項目 / 型 / 制約`）に無い「説明」列を足している。制約欄も、テンプレートの指定（`主キー / 必須 / 一意 / なし`）に対して「主キー、必須」などと複数を 1 欄に書いている。表の内容（項目・型・制約）は読み取れ、次の段階への影響は無い
+- 重大度: 低
+  - 場所: `docs/05-backend/persistence.md`:20（スキーマの `createdAt` の行）と `docs/04-api/data-model.md`:13（ENT-1 の属性）
+  - 反する規則か入力か次の段階への影響: 書く範囲（`persistence.md` テンプレートの「書かないこと: データモデル概形に無い項目」）。永続化設計の項目とデータモデル概形の属性の整合
+  - 場所で確かめた事実: 永続化設計のスキーマに `createdAt`（TEXT、ISO 8601、必須）があるが、データモデル概形（`docs/04-api/data-model.md`）の ENT-1 の属性は `id`、`todoTitle`、`done` のみで `createdAt` が無い。`createdAt` は Issue #3 の OWNER（kokko333）のコメントで永続化設計に合わせる指示があり、応答の本文（契約の `Todo`）には出さない並べ替え用の内部列として足されている。OWNER の決定に基づく内部列で、応答に出さないため製品の振る舞いと次の段階（段階 6 接続・段階 7 引き渡し）には影響しない。データモデル概形との差が形式上残る
 
 ## 人の判定
 
-- 判定: 条件付き Go
+- 判定: Go
 - 判定者: kokko333
 - 日付: 2026-12-30
-- 条件: 操作をまたぐエラーの応答の code（src/app.ts の NOT_FOUND と INTERNAL_ERROR）を、openapi.yaml の例の表記（not_found と internal_error）にそろえる。Issue: https://github.com/k3-ccsdd-ecosystem/todo3-be/issues/15
-- 理由: 機械チェックは合格、AI レビューの直す点（重大度: 中）を、既にある Issue を条件にして残す。重大度: 低の所見（永続化設計の id の説明）は、依頼の Issue #8 の所有者の決定を入れた行で、直す点としない。判定者 kokko333 が 2026-12-30 に事前に承認した範囲の判定を、Claude のセッションが判定者に代わって渡した
+- 条件: なし
+- 理由: 機械チェックは合格。AI レビューの所見は、どちらも重大度: 低で、次の段階に影響しない。永続化設計の createdAt は、データモデル概形に無い項目を書かない決まりに合わないが、契約の API-1 の並び順（タスクを作成した順）を満たすための内部の項目で、応答に出ず、概形にもデータ要求に無い属性を書けないので、例外として認める。判定者 kokko333 が 2026-12-30 に事前に承認した範囲の判定を、Claude のセッションが判定者に代わって渡した
 
 ## 引き渡し物
 
