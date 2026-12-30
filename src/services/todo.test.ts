@@ -5,12 +5,21 @@ import { createTodo, deleteTodo, listTodos, updateTodo } from "./todo.ts";
 describe("listTodos（サービス）", () => {
   it("保存したタスクの一覧を done を真偽値にそろえて返す", () => {
     const db = openDatabase(":memory:");
-    db.prepare("INSERT INTO todos (id, todoTitle, done) VALUES (?, ?, ?)").run(
+    db.prepare("INSERT INTO todos (id, todoTitle, done, createdAt) VALUES (?, ?, ?, ?)").run(
       "1",
       "牛乳を買う",
       1,
+      "2026-01-01T00:00:00.000Z",
     );
     expect(listTodos(db)).toEqual([{ id: "1", todoTitle: "牛乳を買う", done: true }]);
+  });
+
+  it("2 件以上を作成した後は、作成した順（古いものが先、新しいものが末尾）で返す", () => {
+    const db = openDatabase(":memory:");
+    const first = createTodo(db, "牛乳を買う");
+    const second = createTodo(db, "部屋を掃除する");
+    const third = createTodo(db, "本を読む");
+    expect(listTodos(db).map((todo) => todo.id)).toEqual([first.id, second.id, third.id]);
   });
 });
 
