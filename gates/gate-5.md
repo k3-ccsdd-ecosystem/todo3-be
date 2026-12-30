@@ -48,11 +48,11 @@
 
 ## 人の判定
 
-- 判定: {{Go / 条件付き Go / 保留 / No-Go}}
-- 判定者: {{GitHub アカウント}}
-- 日付: {{YYYY-MM-DD}}
-- 条件: {{条件付き Go の条件、なければ「なし」}}
-- 理由: {{判定の理由}}
+- 判定: 条件付き Go
+- 判定者: kokko333
+- 日付: 2026-12-30
+- 条件: 操作をまたぐエラーの応答の code（src/app.ts の NOT_FOUND と INTERNAL_ERROR）を、openapi.yaml の例の表記（not_found と internal_error）にそろえる。Issue: https://github.com/k3-ccsdd-ecosystem/todo3-be/issues/15
+- 理由: 機械チェックは合格、AI レビューの直す点（重大度: 中）を、既にある Issue を条件にして残す。重大度: 低の所見（永続化設計の id の説明）は、依頼の Issue #8 の所有者の決定を入れた行で、直す点としない。判定者 kokko333 が 2026-12-30 に事前に承認した範囲の判定を、Claude のセッションが判定者に代わって渡した
 
 ## 引き渡し物
 
