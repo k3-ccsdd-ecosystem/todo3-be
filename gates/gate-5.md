@@ -4,15 +4,15 @@
 
 | 成果物 | パス | コミット |
 |---|---|---|
-| シーケンス図・データフロー | `docs/05-backend/sequences.md` | 932ace7420c77475ee9c8f9b833e1f62b18875bf |
-| 永続化設計 | `docs/05-backend/persistence.md` | 932ace7420c77475ee9c8f9b833e1f62b18875bf |
-| API テスト結果 | `docs/05-backend/api-test-results.md` | 932ace7420c77475ee9c8f9b833e1f62b18875bf |
-| ローカル実行手順 | `docs/05-backend/local-run.md` | 932ace7420c77475ee9c8f9b833e1f62b18875bf |
-| 実行環境要件 | `docs/05-backend/runtime-requirements.md` | 932ace7420c77475ee9c8f9b833e1f62b18875bf |
+| シーケンス図・データフロー | `docs/05-backend/sequences.md` | 25fb45a2e3d9b7ffbf3b9b1b758eb1cde0c16efd |
+| 永続化設計 | `docs/05-backend/persistence.md` | 25fb45a2e3d9b7ffbf3b9b1b758eb1cde0c16efd |
+| API テスト結果 | `docs/05-backend/api-test-results.md` | 25fb45a2e3d9b7ffbf3b9b1b758eb1cde0c16efd |
+| ローカル実行手順 | `docs/05-backend/local-run.md` | 25fb45a2e3d9b7ffbf3b9b1b758eb1cde0c16efd |
+| 実行環境要件 | `docs/05-backend/runtime-requirements.md` | 25fb45a2e3d9b7ffbf3b9b1b758eb1cde0c16efd |
 
 ## 機械チェック結果
 
-- 実行日時: 2026-12-30T07:15:55.689Z
+- 実行日時: 2026-12-31T10:43:31.829Z
 - ツール: gate-checker 0.1.0
 - 結果: 合格
 - 生データ: `gates/gate-5.result.json`
@@ -39,20 +39,20 @@
 
 - 重大度: 低
   - 場所: `docs/05-backend/persistence.md`:15-20（スキーマの表）
-  - 反する規則か入力か次の段階への影響: テンプレート（`.ccsdd/templates/be/05-backend/persistence.md`）のスキーマの表の列構成。テンプレートに無い列を足し、制約欄の語がテンプレートの語と違う
-  - 場所で確かめた事実: 成果物のスキーマの表は `| エンティティ | 保存先 | 項目 | 型 | 制約 | 説明 |` の 6 列で、テンプレートの 5 列（`エンティティ / 保存先 / 項目 / 型 / 制約`）に無い「説明」列を足している。制約欄も、テンプレートの指定（`主キー / 必須 / 一意 / なし`）に対して「主キー、必須」などと複数を 1 欄に書いている。表の内容（項目・型・制約）は読み取れ、次の段階への影響は無い
+  - 反する規則か入力か次の段階への影響: テンプレート（`.ccsdd/templates/be/05-backend/persistence.md`）のスキーマの表の列構成。テンプレートに無い列を足している。体裁の範囲で、次の段階への影響は無い
+  - 場所で確かめた事実: 成果物のスキーマの表は `| エンティティ | 保存先 | 項目 | 型 | 制約 | 説明 |` の 6 列で、テンプレートの 5 列（`エンティティ / 保存先 / 項目 / 型 / 制約`）に無い「説明」列を足している。「説明」列には `createdAt` の並べ替えキーの根拠（API-1 の並び順）を書いている。表の内容（項目・型・制約）は読み取れる
 - 重大度: 低
-  - 場所: `docs/05-backend/persistence.md`:20（スキーマの `createdAt` の行）と `docs/04-api/data-model.md`:13（ENT-1 の属性）
+  - 場所: `docs/05-backend/persistence.md`:17,20（`createdAt` の行）と `docs/04-api/data-model.md`:13（ENT-1 の属性）
   - 反する規則か入力か次の段階への影響: 書く範囲（`persistence.md` テンプレートの「書かないこと: データモデル概形に無い項目」）。永続化設計の項目とデータモデル概形の属性の整合
-  - 場所で確かめた事実: 永続化設計のスキーマに `createdAt`（TEXT、ISO 8601、必須）があるが、データモデル概形（`docs/04-api/data-model.md`）の ENT-1 の属性は `id`、`todoTitle`、`done` のみで `createdAt` が無い。`createdAt` は Issue #3 の OWNER（kokko333）のコメントで永続化設計に合わせる指示があり、応答の本文（契約の `Todo`）には出さない並べ替え用の内部列として足されている。OWNER の決定に基づく内部列で、応答に出さないため製品の振る舞いと次の段階（段階 6 接続・段階 7 引き渡し）には影響しない。データモデル概形との差が形式上残る
+  - 場所で確かめた事実: 永続化設計のスキーマに `createdAt`（TEXT、ISO 8601）があるが、データモデル概形（`docs/04-api/data-model.md`）の ENT-1 の属性は `id`、`todoTitle`、`done` のみで `createdAt` が無い（`docs/04-api/` に `createdAt` のヒットは無い）。openapi.yaml の API-1 の 200 の説明に「タスクを作成した順」の並び順の要求があり、その並べ替えキーとして `createdAt` を足している。`createdAt` は Issue のコメントで OWNER が永続化設計に合わせる決定をした経緯があり、応答の本文（契約の `Todo`）には出さない内部列で、製品の振る舞いと次の段階（段階 6 接続・段階 7 引き渡し）には影響しない。データモデル概形との差が形式上残る
 
 ## 人の判定
 
-- 判定: Go
-- 判定者: kokko333
-- 日付: 2026-12-30
-- 条件: なし
-- 理由: 機械チェックは合格。AI レビューの所見は、どちらも重大度: 低で、次の段階に影響しない。永続化設計の createdAt は、データモデル概形に無い項目を書かない決まりに合わないが、契約の API-1 の並び順（タスクを作成した順）を満たすための内部の項目で、応答に出ず、概形にもデータ要求に無い属性を書けないので、例外として認める。判定者 kokko333 が 2026-12-30 に事前に承認した範囲の判定を、Claude のセッションが判定者に代わって渡した
+- 判定: {{Go / 条件付き Go / 保留 / No-Go}}
+- 判定者: {{GitHub アカウント}}
+- 日付: {{YYYY-MM-DD}}
+- 条件: {{条件付き Go の条件、なければ「なし」}}
+- 理由: {{判定の理由}}
 
 ## 引き渡し物
 
